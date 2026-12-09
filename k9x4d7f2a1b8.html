@@ -1,677 +1,150 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <!-- 减少 Silk 浏览器缓存：每次打开都取最新页面 -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <link rel="icon" href="data:," />
-    <!-- JS 会在页面加载后把这条改写成带计数参数的地址；若 JS 不工作，
-         它仍会以默认间隔整页刷新。 -->
-    <meta id="meta-refresh" http-equiv="refresh" content="610" />
-    <title>团队今日战报</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        /* 彩色看板：深蓝/深青为品牌色，浅灰蓝底色；深色模式下保持同一套
-           彩色设计（墙面看板不做反色） */
-        --bg: #edf1f6;
-        --card: #ffffff;
-        --ink: #14273c;
-        --ink-soft: #41556e;
-        --ink-faint: #75879c;
-        --track: #e2e9f1;
-        --navy-1: #081c3a;
-        --navy-2: #0a3d5c;
-        --teal: #0b5e63;
-        --green: #1e9e57;
-        --band-blue: #0d84a6;
-        --amber: #d97e06;
-        --red: #d43d3d;
-        --gold-1: #f7c948;
-        --gold-2: #efa51c;
-        --shadow: 0 1px 3px rgba(10, 37, 64, 0.10), 0 4px 14px rgba(10, 37, 64, 0.05);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #edf1f6;
-          --card: #ffffff;
-          --ink: #14273c;
-          --ink-soft: #41556e;
-          --ink-faint: #75879c;
-          --track: #e2e9f1;
-        }
-      }
-      * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; height: 100%; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-        line-height: 1.3;
-        height: 100%;
-      }
-      main {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 12px 16px 10px;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1280,height=800,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>俄罗斯方块 TETRIS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:1280px;height:800px;overflow:hidden;background:#0b1220;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;color:#e2e8f0;touch-action:none;user-select:none;-webkit-user-select:none}
+.wrap{width:1280px;height:800px;display:flex;padding:14px 18px;background:radial-gradient(1000px 560px at 30% -10%,#14324a 0%,#0a1626 55%,#0b1220 100%)}
+.boardbox{position:relative;flex:none;margin-left:165px}
+canvas#game{background:#0a1626;border:2px solid #2b4a63;border-radius:10px;display:block}
+.side{width:400px;flex:none;margin-left:26px;display:flex;flex-direction:column}
+h1{font-size:34px;font-weight:800;color:#fff;letter-spacing:2px}
+h1 .en{color:#7dd3fc;font-size:15px;letter-spacing:3px;margin-left:8px}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:rgba(10,24,40,.85);border:1px solid #1e4d5e;border-radius:10px;padding:8px 6px;text-align:center}
+.stat .k{font-size:13px;color:#8fa6bb}
+.stat .v{font-size:26px;font-weight:800;color:#fff}
+.nextbox{margin-top:12px;background:rgba(10,24,40,.85);border:1px solid #1e4d5e;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:14px}
+.nextbox .k{font-size:15px;color:#8fa6bb}
+canvas#next{display:block}
+.btns{margin-top:auto}
+.brow{display:flex;gap:10px;margin-top:10px}
+button{flex:1;background:#12283d;border:1.5px solid #2b4a63;color:#fff;border-radius:14px;font-size:21px;font-weight:700;padding:17px 0;cursor:pointer;font-family:inherit}
+button:active{background:#f59e0b;border-color:#f59e0b;color:#451a03}
+button.wide{flex:1.6}
+button.small{font-size:16.5px;padding:12px 0;color:#a8bdd0}
+.over{position:absolute;inset:0;display:none;background:rgba(4,10,20,.82);border-radius:10px;text-align:center;padding-top:210px}
+.over .t{font-size:44px;font-weight:800;color:#fff}
+.over .s{font-size:22px;color:#fcd34d;margin-top:10px}
+.over button{margin-top:22px;padding:14px 44px;font-size:22px;background:#f59e0b;border-color:#f59e0b;color:#451a03;flex:none}
+.tip{font-size:13.5px;color:#64748b;margin-top:10px;line-height:1.5}
+</style></head><body>
+<div class="wrap">
+<div class="boardbox">
+<canvas id="game" width="360" height="720"></canvas>
+<div class="over" id="over"><div class="t">游戏结束</div><div class="s" id="final"></div><button id="again">再来一局</button></div>
+</div>
+<div class="side">
+<h1>俄罗斯方块<span class="en">TETRIS</span></h1>
+<div class="stats">
+<div class="stat"><div class="k">分数</div><div class="v" id="score">0</div></div>
+<div class="stat"><div class="k">消行</div><div class="v" id="lines">0</div></div>
+<div class="stat"><div class="k">等级</div><div class="v" id="level">1</div></div>
+</div>
+<div class="nextbox"><div class="k">下一个</div><canvas id="next" width="120" height="80"></canvas></div>
+<div class="tip">玩法：点按钮移动和旋转，方块落到底或叠满会固定，凑满一整行就消除。连消四行分数最高。落得越快等级越高。</div>
+<div class="btns">
+<div class="brow"><button id="bL">◀ 左移</button><button id="bR">右移 ▶</button><button id="bRot">⟳ 旋转</button></div>
+<div class="brow"><button id="bD">▼ 加速下落</button><button id="bDrop" class="wide">⤓ 直接落下</button></div>
+<div class="brow"><button id="bPause" class="small">暂停</button><button id="bRestart" class="small">重新开始</button></div>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+var COLS=10, ROWS=20, CELL=36;
+var COLORS={I:"#22d3ee",J:"#60a5fa",L:"#fb923c",O:"#facc15",S:"#4ade80",T:"#c084fc",Z:"#f87171"};
+var SHAPES={
+ I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+ J:[[1,0,0],[1,1,1],[0,0,0]],
+ L:[[0,0,1],[1,1,1],[0,0,0]],
+ O:[[1,1],[1,1]],
+ S:[[0,1,1],[1,1,0],[0,0,0]],
+ T:[[0,1,0],[1,1,1],[0,0,0]],
+ Z:[[1,1,0],[0,1,1],[0,0,0]]};
+var KEYS=Object.keys(SHAPES);
+var cv=document.getElementById("game"), ctx=cv.getContext("2d");
+var ncv=document.getElementById("next"), nctx=ncv.getContext("2d");
+var grid, cur, nxt, score, lines, level, dropMs, dropTimer, lockTimer, over, paused, rafId, lastTs;
 
-      /* 1. Masthead：深海军蓝到深青渐变横幅 */
-      .masthead {
-        background: linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 52%, var(--teal) 100%);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        padding: 10px 16px 12px;
-        border-radius: 12px;
-        box-shadow: var(--shadow);
-        flex: 0 0 auto;
-      }
-      .masthead .titles { flex: 1 1 auto; min-width: 0; }
-      h1 {
-        margin: 0;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        line-height: 1.15;
-        font-size: 34px;
-        font-size: min(4.6vh, 9vw);
-      }
-      .subtitle {
-        margin: 3px 0 0;
-        font-size: 14px;
-        font-size: min(1.9vh, 3.8vw);
-        letter-spacing: 0.14em;
-        color: rgba(255, 255, 255, 0.78);
-      }
-      .clockbox {
-        flex: 0 0 auto;
-        text-align: right;
-        padding-left: 14px;
-      }
-      .clockbox .label {
-        display: block;
-        font-size: 11px;
-        font-size: min(1.4vh, 3vw);
-        letter-spacing: 0.3em;
-        color: rgba(255, 255, 255, 0.65);
-      }
-      .clock {
-        display: block;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        font-size: 24px;
-        font-size: min(3.4vh, 6.4vw);
-        line-height: 1.2;
-      }
-      /* 全屏按钮：横幅右上角，低调半透明 */
-      .fsbtn {
-        flex: 0 0 auto;
-        margin-left: 14px;
-        background: rgba(255, 255, 255, 0.14);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.45);
-        border-radius: 999px;
-        font-family: inherit;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        cursor: pointer;
-        padding: 0.45em 0.9em;
-        font-size: 13px;
-        font-size: min(1.8vh, 3.6vw);
-        white-space: nowrap;
-      }
-      .fsbtn:active { background: rgba(255, 255, 255, 0.30); }
-
-      /* 2. 关键指标：三个彩色数字卡 */
-      .stats {
-        flex: 0 0 auto;
-        display: flex;
-        gap: 10px;
-        padding: 10px 0 2px;
-      }
-      .stat {
-        flex: 1 1 0;
-        text-align: center;
-        background: var(--card);
-        border-radius: 10px;
-        box-shadow: var(--shadow);
-        border-top: 5px solid var(--band-blue);
-        padding: 5px 4px 7px;
-      }
-      .stat.s-green { border-top-color: var(--green); }
-      .stat.s-gold { border-top-color: var(--gold-2); }
-      .stat .num {
-        display: block;
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.05;
-        color: var(--band-blue);
-        font-size: 40px;
-        font-size: min(5.6vh, 11vw);
-      }
-      .stat.s-green .num { color: var(--green); }
-      .stat.s-gold .num { color: #b97a06; }
-      .stat .num .unit {
-        font-size: 0.42em;
-        font-weight: 700;
-        margin-left: 2px;
-      }
-      .stat .cap {
-        display: block;
-        margin-top: 2px;
-        font-size: 13px;
-        font-size: min(1.8vh, 3.6vw);
-        font-weight: 700;
-        letter-spacing: 0.22em;
-        color: var(--ink-soft);
-      }
-
-      /* 3. 排行榜主体：每行一张白卡 */
-      .board {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-        padding-top: 4px;
-      }
-      .row {
-        flex: 1 1 0;
-        display: flex;
-        align-items: center;
-        min-height: 0;
-        background: var(--card);
-        border-radius: 8px;
-        box-shadow: var(--shadow);
-        margin: 2.5px 0;
-        padding: 1px 12px 1px 8px;
-      }
-      .rank {
-        flex: 0 0 auto;
-        width: 2.1em;
-        text-align: center;
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        color: var(--ink-faint);
-        font-size: 22px;
-        font-size: min(3vh, 5.6vw);
-        line-height: 1;
-      }
-      /* 前三名：金色徽章 */
-      .rank.top {
-        background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-        color: #4a2c00;
-        width: 1.7em;
-        padding: 0.18em 0;
-        margin-right: 0.4em;
-        border-radius: 6px;
-        box-shadow: 0 1px 3px rgba(185, 122, 6, 0.45);
-      }
-      .mid { flex: 1 1 auto; min-width: 0; padding: 0 10px 0 2px; }
-      .line1 {
-        display: flex;
-        align-items: baseline;
-        font-size: 15px;
-        font-size: min(2.05vh, 4vw);
-        line-height: 1.25;
-      }
-      .name { font-weight: 900; font-size: 1.12em; flex: 0 0 auto; white-space: nowrap; }
-      .work {
-        color: var(--ink-soft);
-        margin-left: 0.55em;
-        flex: 1 1 auto;
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      /* 状态：彩色胶囊标签 */
-      .status {
-        flex: 0 0 auto;
-        margin-left: 0.55em;
-        font-size: 0.78em;
-        font-weight: 700;
-        color: #ffffff;
-        background: #1d6fb8;
-        border-radius: 999px;
-        padding: 0.12em 0.6em;
-        white-space: nowrap;
-      }
-      .status.done { background: var(--green); }
-      .status.decide { background: #7c3aed; }
-      .status.others { background: #ea7c28; }
-      /* 分数条：按分段着色 */
-      .bar {
-        margin-top: 3px;
-        height: 6px;
-        height: 0.85vh;
-        background: var(--track);
-        border-radius: 999px;
-        overflow: hidden;
-      }
-      .bar i {
-        display: block;
-        height: 100%;
-        border-radius: 999px;
-        background: var(--band-blue);
-      }
-      .band-g .bar i { background: var(--green); }
-      .band-b .bar i { background: var(--band-blue); }
-      .band-a .bar i { background: var(--amber); }
-      .band-r .bar i { background: var(--red); }
-      .score {
-        flex: 0 0 auto;
-        font-weight: 900;
-        font-variant-numeric: tabular-nums;
-        line-height: 1;
-        color: var(--band-blue);
-        font-size: 28px;
-        font-size: min(3.9vh, 7.4vw);
-      }
-      .band-g .score { color: var(--green); }
-      .band-b .score { color: var(--band-blue); }
-      .band-a .score { color: var(--amber); }
-      .band-r .score { color: var(--red); }
-
-      /* 4. 当日之星：金色渐变横幅 */
-      .rising {
-        flex: 0 0 auto;
-        background: linear-gradient(90deg, var(--gold-1), var(--gold-2));
-        display: flex;
-        align-items: center;
-        padding: 7px 12px;
-        margin-top: 6px;
-        border-radius: 8px;
-        box-shadow: var(--shadow);
-        font-size: 15px;
-        font-size: min(2vh, 4vw);
-      }
-      .rising .tag {
-        flex: 0 0 auto;
-        background: #43300a;
-        color: #ffdf7e;
-        font-weight: 900;
-        letter-spacing: 0.18em;
-        padding: 2px 8px;
-        margin-right: 12px;
-        border-radius: 5px;
-        font-size: 0.85em;
-      }
-      .rising .txt { color: #4a3205; }
-      .rising .txt b { color: #2e1f00; font-weight: 900; }
-      .rising .gain { font-weight: 900; color: #2e1f00; font-variant-numeric: tabular-nums; }
-
-      /* 5. 页脚口径行 */
-      .foot {
-        flex: 0 0 auto;
-        margin: 8px 0 0;
-        border-top: 2px solid #c3d0de;
-        padding-top: 6px;
-        font-size: 12px;
-        font-size: min(1.6vh, 3.2vw);
-        line-height: 1.45;
-        color: var(--ink-faint);
-      }
-      .foot .hint { display: block; }
-
-      /* 两面轮换：非当前面整面隐藏 */
-      .face[hidden] { display: none !important; }
-
-      /* 第二面：无明显卡点的行用浅灰表示 */
-      .work.none { color: var(--ink-faint); }
-      /* 第二面：卡点文字用暖色，行卡加暖色左边框点缀 */
-      #face2 .row { border-left: 5px solid #f0a51e; }
-      #face2 .row.clear { border-left-color: #cfd9e3; }
-      #face2 .work.kp { color: #9c4a0a; font-weight: 700; }
-
-      /* 第二面底部：共性卡点条，红色左边框强调 */
-      .common {
-        flex: 0 0 auto;
-        background: linear-gradient(120deg, var(--navy-1), var(--navy-2));
-        color: #ffffff;
-        border-left: 7px solid var(--red);
-        border-radius: 8px;
-        box-shadow: var(--shadow);
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        row-gap: 4px;
-        padding: 8px 12px;
-        margin-top: 6px;
-        font-size: 14px;
-        font-size: min(1.9vh, 3.8vw);
-      }
-      .common .tag {
-        flex: 0 0 auto;
-        background: #ffffff;
-        color: var(--navy-1);
-        font-weight: 900;
-        letter-spacing: 0.18em;
-        padding: 2px 8px;
-        margin-right: 12px;
-        border-radius: 5px;
-        font-size: 0.85em;
-      }
-      .common .items { font-weight: 700; letter-spacing: 0.04em; }
-
-      @media (max-width: 560px) {
-        main { padding: 8px 10px 8px; }
-        .masthead { padding: 8px 12px 10px; }
-        h1 { font-size: min(4.2vh, 7.2vw); letter-spacing: 0.03em; }
-        .subtitle { letter-spacing: 0.05em; font-size: min(1.9vh, 3.05vw); white-space: nowrap; }
-        .clockbox { padding-left: 8px; }
-        .clockbox .label { letter-spacing: 0.18em; }
-        .clock { font-size: min(3.4vh, 5.6vw); }
-        .fsbtn { margin-left: 8px; padding: 0.4em 0.7em; }
-        .stats { gap: 6px; }
-        .row { padding-right: 8px; }
-        .mid { padding-right: 6px; }
-        .line1 { font-size: min(2.05vh, 3.35vw); }
-        .rank { font-size: min(3vh, 5vw); }
-        .score { font-size: min(3.9vh, 6.6vw); }
-        .status { padding: 0.1em 0.45em; }
-      }
-    </style>
-  </head>
-  <body>
-    <main class="face active" id="face1">
-      <!-- 1. Masthead -->
-      <header class="masthead">
-        <div class="titles">
-          <h1>团队今日战报</h1>
-          <p class="subtitle">2026年10月16日 周五 北京时间</p>
-        </div>
-        <div class="clockbox">
-          <span class="label">现在时间</span>
-          <span class="clock" id="clock">--:--:--</span>
-        </div>
-        <button class="fsbtn" type="button" data-fs>全屏</button>
-      </header>
-
-      <!-- 2. 关键指标卡 -->
-      <section class="stats">
-        <div class="stat">
-          <span class="num">7.2</span>
-          <span class="cap">平均分</span>
-        </div>
-        <div class="stat s-green">
-          <span class="num">8.8</span>
-          <span class="cap">最高分</span>
-        </div>
-        <div class="stat s-gold">
-          <span class="num">2<span class="unit">项</span></span>
-          <span class="cap">完成闭环</span>
-        </div>
-      </section>
-
-      <!-- 3. 排行榜 -->
-      <section class="board">
-        <div class="row band-g">
-          <span class="rank top">1</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Hailey</span><span class="work">店铺验证方案与产品改制沟通</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:88%"></i></div>
-          </div>
-          <span class="score">8.8</span>
-        </div>
-        <div class="row band-g">
-          <span class="rank top">2</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Chloe</span><span class="work">公积金事项处理与会议组织</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:85%"></i></div>
-          </div>
-          <span class="score">8.5</span>
-        </div>
-        <div class="row band-g">
-          <span class="rank top">3</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Terry</span><span class="work">广告优化跟进与实操分享主讲</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:83%"></i></div>
-          </div>
-          <span class="score">8.3</span>
-        </div>
-        <div class="row band-g">
-          <span class="rank">4</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Daisy</span><span class="work">独立站售后邮件回复与跟进</span><span class="status done">已完成</span></div>
-            <div class="bar"><i style="width:80%"></i></div>
-          </div>
-          <span class="score">8.0</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">5</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Lucas</span><span class="work">事业部产品梳理与利润分析</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:78%"></i></div>
-          </div>
-          <span class="score">7.8</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">6</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Kevin</span><span class="work">产品固件问题定位与样品跟进</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:75%"></i></div>
-          </div>
-          <span class="score">7.5</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">7</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Claire</span><span class="work">广告优化与站点利润数据整理</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:75%"></i></div>
-          </div>
-          <span class="score">7.5</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">8</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Migo</span><span class="work">客户报价沟通与出货时效确认</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:75%"></i></div>
-          </div>
-          <span class="score">7.5</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">9</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Seven</span><span class="work">供应商付款清单与发货协调</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:70%"></i></div>
-          </div>
-          <span class="score">7.0</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">10</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Nero</span><span class="work">产品视频完成与图片设计制作</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:70%"></i></div>
-          </div>
-          <span class="score">7.0</span>
-        </div>
-        <div class="row band-b">
-          <span class="rank">11</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Valley</span><span class="work">产品升级款需求梳理与交接</span><span class="status decide">待拍板</span></div>
-            <div class="bar"><i style="width:70%"></i></div>
-          </div>
-          <span class="score">7.0</span>
-        </div>
-        <div class="row band-a">
-          <span class="rank">12</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Shirley</span><span class="work">供应商付款执行与换汇处理</span><span class="status done">已完成</span></div>
-            <div class="bar"><i style="width:68%"></i></div>
-          </div>
-          <span class="score">6.8</span>
-        </div>
-        <div class="row band-a">
-          <span class="rank">13</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Karl</span><span class="work">公司网络恢复与账号配置处理</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:65%"></i></div>
-          </div>
-          <span class="score">6.5</span>
-        </div>
-        <div class="row band-r">
-          <span class="rank">14</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Jay</span><span class="work">广告投放整理与库存补货核对</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:58%"></i></div>
-          </div>
-          <span class="score">5.8</span>
-        </div>
-        <div class="row band-r">
-          <span class="rank">15</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Judy</span><span class="work">产品包装设计确认与优化跟进</span><span class="status">进行中</span></div>
-            <div class="bar"><i style="width:55%"></i></div>
-          </div>
-          <span class="score">5.5</span>
-        </div>
-        <div class="row band-r">
-          <span class="rank">16</span>
-          <div class="mid">
-            <div class="line1"><span class="name">Finn</span><span class="work">产品包装规格核对与送审跟进</span><span class="status others">待他人配合</span></div>
-            <div class="bar"><i style="width:50%"></i></div>
-          </div>
-          <span class="score">5.0</span>
-        </div>
-      </section>
-
-      <!-- 4. 当日之星 -->
-      <div class="rising">
-        <span class="tag">当日之星</span>
-        <span class="txt"><b>Hailey</b> <span class="gain">8.8</span> · 验证与改制双线推进</span>
-      </div>
-
-      <!-- 5. 页脚口径 -->
-      <p class="foot">当日分仅按 2026年10月16日当天工作与汇报评定；数据来源为公司内部当日沟通记录汇总，共 16 人。<span class="hint">看板操作：点右上角「全屏」进入全屏，再点一次退出；两面每 60 秒自动轮换，整页每 10 分钟自动刷新。</span></p>
-    </main>
-
-    <!-- 第二面：卡点墙（页内 JS 每 60 秒与第一面轮换） -->
-    <main class="face" id="face2" hidden>
-      <header class="masthead">
-        <div class="titles">
-          <h1>问题与卡点</h1>
-          <p class="subtitle">2026年10月16日 周五 北京时间</p>
-        </div>
-        <div class="clockbox">
-          <span class="label">现在时间</span>
-          <span class="clock" data-clock>--:--:--</span>
-        </div>
-        <button class="fsbtn" type="button" data-fs>全屏</button>
-      </header>
-
-      <section class="board">
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Hailey</span><span class="work kp">待老板拍板方案</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Chloe</span><span class="work kp">待公积金处复核</span></div></div></div>
-        <div class="row clear"><div class="mid"><div class="line1"><span class="name">Terry</span><span class="work none">无明显卡点</span></div></div></div>
-        <div class="row clear"><div class="mid"><div class="line1"><span class="name">Daisy</span><span class="work none">无明显卡点</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Lucas</span><span class="work kp">待老板落实账号</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Kevin</span><span class="work kp">待工厂新样品</span></div></div></div>
-        <div class="row clear"><div class="mid"><div class="line1"><span class="name">Claire</span><span class="work none">无明显卡点</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Migo</span><span class="work kp">待工厂核算成本</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Seven</span><span class="work kp">待老板确认付款</span></div></div></div>
-        <div class="row clear"><div class="mid"><div class="line1"><span class="name">Nero</span><span class="work none">无明显卡点</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Valley</span><span class="work kp">待老板审核拍板</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Shirley</span><span class="work kp">待老板确认付款</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Karl</span><span class="work kp">待外部线路恢复</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Jay</span><span class="work kp">待对方回传合同</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Judy</span><span class="work kp">待运营合规审查</span></div></div></div>
-        <div class="row"><div class="mid"><div class="line1"><span class="name">Finn</span><span class="work kp">待运营审查结论</span></div></div></div>
-      </section>
-
-      <!-- 共性卡点条 -->
-      <div class="common">
-        <span class="tag">共性卡点</span>
-        <span class="items">待老板拍板积压&ensp;/&ensp;外部反馈周期长&ensp;/&ensp;基础设施不稳定</span>
-      </div>
-    </main>
-
-    <script>
-      (function () {
-        // 只用最基础的写法，照顾 Silk / Kindle 的浏览器内核
-        var params = {};
-        var q = window.location.search.replace(/^\?/, "");
-        var pairs = q.split("&");
-        var i, kv;
-        for (i = 0; i < pairs.length; i++) {
-          if (!pairs[i]) continue;
-          kv = pairs[i].split("=");
-          params[decodeURIComponent(kv[0])] = kv.length > 1 ? decodeURIComponent(kv[1]) : "";
-        }
-        // 整页自动刷新间隔：默认 10 分钟，可用 ?i=秒数 覆盖，i=0 关闭
-        var interval = parseInt(params.i, 10);
-        if (isNaN(interval) || interval < 0) interval = 600;
-        var count = parseInt(params.n, 10);
-        if (isNaN(count) || count < 1) count = 1;
-        var nextUrl = "?i=" + interval + "&n=" + (count + 1);
-
-        // 两面轮换：页内 JS 每 60 秒翻一面，不依赖整页刷新
-        var face1 = document.getElementById("face1");
-        var face2 = document.getElementById("face2");
-        var showing2 = false;
-        face1.hidden = false;
-        face2.hidden = true;
-        window.setInterval(function () {
-          showing2 = !showing2;
-          face1.hidden = showing2;
-          face2.hidden = !showing2;
-        }, 60000);
-
-        // 全屏按钮：调用 Fullscreen API，再点一次退出
-        function syncFsLabels() {
-          var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          var btns = document.querySelectorAll("[data-fs]");
-          for (var b = 0; b < btns.length; b++) btns[b].innerHTML = on ? "退出全屏" : "全屏";
-        }
-        function toggleFs() {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            if (document.exitFullscreen) document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          } else {
-            var el = document.documentElement;
-            if (el.requestFullscreen) el.requestFullscreen();
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-          }
-        }
-        var fsBtns = document.querySelectorAll("[data-fs]");
-        for (var f = 0; f < fsBtns.length; f++) fsBtns[f].addEventListener("click", toggleFs);
-        document.addEventListener("fullscreenchange", syncFsLabels);
-        document.addEventListener("webkitfullscreenchange", syncFsLabels);
-
-        // 让 meta refresh 指向同一个下一页地址，作为 JS 定时器之外的第二条路
-        var meta = document.getElementById("meta-refresh");
-        if (interval > 0) {
-          meta.setAttribute("content", (interval + 10) + "; url=" + nextUrl);
-        } else {
-          meta.setAttribute("content", "86400");
-        }
-
-        // 顶部时钟 + 到点整页刷新
-        var start = new Date().getTime();
-        function pad(n) { return (n < 10 ? "0" : "") + n; }
-        function tick() {
-          var now = new Date();
-          var text = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
-          document.getElementById("clock").innerHTML = text;
-          var clocks = document.querySelectorAll("[data-clock]");
-          for (var c = 0; c < clocks.length; c++) clocks[c].innerHTML = text;
-          if (interval > 0) {
-            var aliveSec = Math.floor((now.getTime() - start) / 1000);
-            if (aliveSec >= interval) {
-              window.location.replace(nextUrl);
-            }
-          }
-        }
-        tick();
-        window.setInterval(tick, 1000);
-      })();
-    </script>
-  </body>
-</html>
+function emptyGrid(){var g=[];for(var y=0;y<ROWS;y++){var r=[];for(var x=0;x<COLS;x++)r.push(null);g.push(r);}return g;}
+function newPiece(){var k=KEYS[Math.floor(Math.random()*KEYS.length)];
+ return {k:k,m:SHAPES[k].map(function(r){return r.slice();}),x:3,y:k==="I"?-1:0};}
+function collide(p,dx,dy,m){m=m||p.m;
+ for(var y=0;y<m.length;y++)for(var x=0;x<m[y].length;x++){
+  if(!m[y][x])continue;
+  var nx=p.x+x+dx, ny=p.y+y+dy;
+  if(nx<0||nx>=COLS||ny>=ROWS)return true;
+  if(ny>=0&&grid[ny][nx])return true;}
+ return false;}
+function rotate(p){var m=p.m, n=m.length, r=[];
+ for(var x=0;x<n;x++){r.push([]);for(var y=n-1;y>=0;y--)r[x].push(m[y][x]);}
+ var kicks=[0,-1,1,-2,2];
+ for(var i=0;i<kicks.length;i++){if(!collide(p,kicks[i],0,r)){p.m=r;p.x+=kicks[i];return;}}}
+function merge(p){for(var y=0;y<p.m.length;y++)for(var x=0;x<p.m[y].length;x++){
+ if(p.m[y][x]){var gy=p.y+y;if(gy<0){gameOver();return;}
+ grid[gy][p.x+x]=p.k;}}}
+function clearLines(){var n=0;
+ for(var y=ROWS-1;y>=0;y--){var full=true;
+  for(var x=0;x<COLS;x++)if(!grid[y][x]){full=false;break;}
+  if(full){grid.splice(y,1);var r=[];for(var x2=0;x2<COLS;x2++)r.push(null);grid.unshift(r);n++;y++;}}
+ if(n){var pts=[0,100,300,500,800][n]*level;score+=pts;lines+=n;
+  level=Math.floor(lines/10)+1;dropMs=Math.max(80,800-(level-1)*70);updateStats();}}
+function spawn(){cur=nxt||newPiece();nxt=newPiece();cur.x=3;cur.y=cur.k==="I"?-1:0;
+ if(collide(cur,0,0)){merge(cur);gameOver();}drawNext();}
+function stepDown(){if(!cur||over||paused)return;
+ if(!collide(cur,0,1)){cur.y++;lockTimer=0;}
+ else{lockTimer+=dropMs;if(lockTimer>=350){merge(cur);clearLines();if(!over)spawn();lockTimer=0;}}}
+function hardDrop(){if(!cur||over||paused)return;var d=0;
+ while(!collide(cur,0,1)){cur.y++;d++;}score+=d;merge(cur);clearLines();if(!over)spawn();updateStats();}
+function move(dx){if(!cur||over||paused)return;if(!collide(cur,dx,0))cur.x+=dx;}
+function softDrop(){if(!cur||over||paused)return;if(!collide(cur,0,1)){cur.y++;score+=1;updateStats();}}
+function updateStats(){document.getElementById("score").textContent=score;
+ document.getElementById("lines").textContent=lines;
+ document.getElementById("level").textContent=level;}
+function drawCell(c,x,y,color,s){c.fillStyle=color;c.fillRect(x*s+1,y*s+1,s-2,s-2);
+ c.fillStyle="rgba(255,255,255,.25)";c.fillRect(x*s+1,y*s+1,s-2,5);}
+function draw(){ctx.fillStyle="#0a1626";ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.strokeStyle="rgba(43,74,99,.35)";ctx.lineWidth=1;
+ for(var gx=1;gx<COLS;gx++){ctx.beginPath();ctx.moveTo(gx*CELL,0);ctx.lineTo(gx*CELL,cv.height);ctx.stroke();}
+ for(var gy=1;gy<ROWS;gy++){ctx.beginPath();ctx.moveTo(0,gy*CELL);ctx.lineTo(cv.width,gy*CELL);ctx.stroke();}
+ for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++)if(grid[y][x])drawCell(ctx,x,y,COLORS[grid[y][x]],CELL);
+ if(cur){for(var cy=0;cy<cur.m.length;cy++)for(var cx=0;cx<cur.m[cy].length;cx++){
+  if(cur.m[cy][cx]&&cur.y+cy>=0)drawCell(ctx,cur.x+cx,cur.y+cy,COLORS[cur.k],CELL);}}}
+function drawNext(){nctx.clearRect(0,0,ncv.width,ncv.height);if(!nxt)return;
+ var m=nxt.m,s=20,w=m[0].length*s,h=m.length*s,ox=(120-w)/2,oy=(80-h)/2;
+ for(var y=0;y<m.length;y++)for(var x=0;x<m[y].length;x++)
+  if(m[y][x]){nctx.fillStyle=COLORS[nxt.k];nctx.fillRect(ox+x*s+1,oy+y*s+1,s-2,s-2);}}
+function loop(ts){if(over)return;rafId=requestAnimationFrame(loop);
+ if(!lastTs)lastTs=ts;var dt=ts-lastTs;
+ if(!paused){dropTimer+=dt;if(dropTimer>=dropMs){stepDown();dropTimer=0;}}
+ lastTs=ts;draw();}
+function gameOver(){over=true;document.getElementById("final").textContent="得分 "+score+" · 消行 "+lines;
+ document.getElementById("over").style.display="block";if(rafId)cancelAnimationFrame(rafId);}
+function start(){grid=emptyGrid();score=0;lines=0;level=1;dropMs=800;dropTimer=0;lockTimer=0;
+ over=false;paused=false;lastTs=0;nxt=newPiece();spawn();updateStats();
+ document.getElementById("over").style.display="none";
+ document.getElementById("bPause").textContent="暂停";
+ if(rafId)cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);}
+function hold(id,fn,repeat){var el=document.getElementById(id),t1,t2;
+ function dn(e){e.preventDefault();fn();if(repeat){t1=setTimeout(function(){t2=setInterval(fn,55);},170);}}
+ function up(){clearTimeout(t1);clearInterval(t2);}
+ el.addEventListener("pointerdown",dn);el.addEventListener("pointerup",up);
+ el.addEventListener("pointerleave",up);el.addEventListener("pointercancel",up);}
+hold("bL",function(){move(-1);},true);
+hold("bR",function(){move(1);},true);
+hold("bRot",function(){if(cur&&!over&&!paused)rotate(cur);},false);
+hold("bD",softDrop,true);
+hold("bDrop",hardDrop,false);
+document.getElementById("bPause").addEventListener("click",function(){
+ if(over)return;paused=!paused;this.textContent=paused?"继续":"暂停";});
+document.getElementById("bRestart").addEventListener("click",start);
+document.getElementById("again").addEventListener("click",start);
+document.addEventListener("keydown",function(e){
+ if(e.key==="ArrowLeft")move(-1);else if(e.key==="ArrowRight")move(1);
+ else if(e.key==="ArrowDown")softDrop();else if(e.key==="ArrowUp")rotate(cur);
+ else if(e.key===" "){e.preventDefault();hardDrop();}});
+start();
+</script>
+</body></html>
